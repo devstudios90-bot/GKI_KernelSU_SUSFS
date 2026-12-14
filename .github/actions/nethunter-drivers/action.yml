@@ -39,6 +39,9 @@ runs:
         if ! grep -q 'CONFIG_88XXAU' drivers/net/wireless/Makefile; then
           echo 'obj-$(CONFIG_88XXAU) += rtl8812au/' >> drivers/net/wireless/Makefile
         fi
+        if [ -f android/gki_aarch64_modules ] && ! grep -q '88XXau.ko' android/gki_aarch64_modules; then
+          echo 'drivers/net/wireless/rtl8812au/88XXau.ko' >> android/gki_aarch64_modules
+        fi
 
         # 4. Append NetHunter config fragment
         python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
