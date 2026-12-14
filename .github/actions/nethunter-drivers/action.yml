@@ -19,6 +19,7 @@ runs:
         # 1. RTL8188FU (0BDA:F179 - RTL8188FTV/FU with monitor mode)
         git clone --depth=1 https://github.com/kelebek333/rtl8188fu.git drivers/net/wireless/rtl8188fu
         rm -rf drivers/net/wireless/rtl8188fu/.git
+        sed -i 's/---help---/help/' drivers/net/wireless/rtl8188fu/Kconfig
         sed -i 's/CONFIG_WIFI_MONITOR = n/CONFIG_WIFI_MONITOR = y/' drivers/net/wireless/rtl8188fu/Makefile
         sed -i 's/CONFIG_POWER_SAVING = y/CONFIG_POWER_SAVING = n/' drivers/net/wireless/rtl8188fu/Makefile
         sed -i '1i EXTRA_CFLAGS += -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8188fu/Makefile
