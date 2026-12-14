@@ -30,9 +30,9 @@ CONFIG_MT76x02_USB=y
 CONFIG_MT76x2_COMMON=y
 CONFIG_MT76x2U=y
 
-# Out-of-tree USB Wi-Fi Drivers (RTL8188FTV/FU + RTL8821AU/RTL8812AU)
+# Out-of-tree USB Wi-Fi Drivers (RTL8188FTV/FU built-in + RTL8821AU/RTL8812AU as .ko module to avoid rtw_* symbol collision)
 CONFIG_RTL8188FU=y
-CONFIG_88XXAU=y
+CONFIG_88XXAU=m
 
 # External USB Bluetooth / BLE
 CONFIG_BT=y

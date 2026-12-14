@@ -194,6 +194,8 @@ runs:
         if [ -f "/home/runner/out/dist/Image" ]; then
           echo "Found Image at /home/runner/out/dist/Image"
           cp "/home/runner/out/dist/Image" "${{ github.workspace }}/AnyKernel3/Image"
+          mkdir -p "${{ github.workspace }}/AnyKernel3/nethunter-modules"
+          find /home/runner/out -name "88XXau.ko" -exec cp {} "${{ github.workspace }}/AnyKernel3/nethunter-modules/" \; || true
           exit 0
         fi
 
