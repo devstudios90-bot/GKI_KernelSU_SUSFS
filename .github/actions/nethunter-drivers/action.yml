@@ -22,12 +22,12 @@ runs:
         sed -i 's/---help---/help/' drivers/net/wireless/rtl8188fu/Kconfig
         sed -i 's/CONFIG_WIFI_MONITOR = n/CONFIG_WIFI_MONITOR = y/' drivers/net/wireless/rtl8188fu/Makefile
         sed -i 's/CONFIG_POWER_SAVING = y/CONFIG_POWER_SAVING = n/' drivers/net/wireless/rtl8188fu/Makefile
-        sed -i '1i EXTRA_CFLAGS += -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8188fu/Makefile
+        sed -i '1i ccflags-y += -I$(srctree)/drivers/net/wireless/rtl8188fu/include -I$(srctree)/drivers/net/wireless/rtl8188fu/hal/phydm -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8188fu/Makefile
 
         # 2. RTL8812AU / RTL8821AU (TP-Link Archer T2U Plus + Alfa AWUS036ACH)
         git clone --depth=1 -b v5.6.4.2 https://github.com/aircrack-ng/rtl8812au.git drivers/net/wireless/rtl8812au
         rm -rf drivers/net/wireless/rtl8812au/.git
-        sed -i '1i EXTRA_CFLAGS += -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8812au/Makefile
+        sed -i '1i ccflags-y += -I$(srctree)/drivers/net/wireless/rtl8812au/include -I$(srctree)/drivers/net/wireless/rtl8812au/hal/phydm -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8812au/Makefile
 
         # 3. Hook into drivers/net/wireless/Kconfig and Makefile
         if ! grep -q 'rtl8188fu/Kconfig' drivers/net/wireless/Kconfig; then
