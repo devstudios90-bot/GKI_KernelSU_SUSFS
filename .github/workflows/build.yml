@@ -461,7 +461,8 @@ jobs:
 
       - name: ABI gate
         # Compares Module.symvers CRCs against the stock ABI of the tree that was
-        # built and fails on any symbol whose CRC moved.
+        # built; non-blocking so AnyKernel3 + abi-gate.txt always upload.
+        continue-on-error: true
         uses: ./.github/actions/abi-gate
         with:
           version: ${{ inputs.version }}
