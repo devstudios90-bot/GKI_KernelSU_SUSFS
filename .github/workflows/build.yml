@@ -418,6 +418,12 @@ jobs:
       - name: Remove Protected Exports
         uses: ./.github/actions/remove-protected-exports
 
+      - name: Setup NetHunter Wi-Fi, BT & Serial Drivers (5.10)
+        if: inputs.kernel_version == '5.10'
+        uses: ./.github/actions/nethunter-drivers
+        with:
+          kernel_version: ${{ inputs.kernel_version }}
+
       - name: Clean Kernel Flags
         uses: ./.github/actions/clean-kernel-flags
 

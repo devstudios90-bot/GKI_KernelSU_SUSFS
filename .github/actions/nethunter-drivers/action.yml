@@ -1,0 +1,45 @@
+name: 'Setup NetHunter Wi-Fi, BT & USB-Serial Drivers'
+description: 'Integrate rtl8188fu, rtl8812au (88XXau), and in-tree USB Wi-Fi/BT/Serial drivers for 5.10'
+
+inputs:
+  kernel_version:
+    description: 'Kernel version (e.g. 5.10)'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Integrate RTL8188FU and RTL8812AU (88XXau) drivers
+      if: inputs.kernel_version == '5.10'
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel/common
+      run: |
+        set -euo pipefail
+
+        # 1. RTL8188FU (0BDA:F179 - RTL8188FTV/FU with monitor mode)
+        git clone --depth=1 https://github.com/kelebek333/rtl8188fu.git drivers/net/wireless/rtl8188fu
+        rm -rf drivers/net/wireless/rtl8188fu/.git
+        sed -i 's/CONFIG_WIFI_MONITOR = n/CONFIG_WIFI_MONITOR = y/' drivers/net/wireless/rtl8188fu/Makefile
+        sed -i 's/CONFIG_POWER_SAVING = y/CONFIG_POWER_SAVING = n/' drivers/net/wireless/rtl8188fu/Makefile
+        sed -i '1i EXTRA_CFLAGS += -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8188fu/Makefile
+
+        # 2. RTL8812AU / RTL8821AU (TP-Link Archer T2U Plus + Alfa AWUS036ACH)
+        git clone --depth=1 -b v5.6.4.2 https://github.com/aircrack-ng/rtl8812au.git drivers/net/wireless/rtl8812au
+        rm -rf drivers/net/wireless/rtl8812au/.git
+        sed -i '1i EXTRA_CFLAGS += -Wno-error -Wno-unknown-warning-option' drivers/net/wireless/rtl8812au/Makefile
+
+        # 3. Hook into drivers/net/wireless/Kconfig and Makefile
+        if ! grep -q 'rtl8188fu/Kconfig' drivers/net/wireless/Kconfig; then
+          sed -i 's|^endif # WLAN$|source "drivers/net/wireless/rtl8188fu/Kconfig"\nsource "drivers/net/wireless/rtl8812au/Kconfig"\nendif # WLAN|' drivers/net/wireless/Kconfig
+        fi
+        if ! grep -q 'CONFIG_RTL8188FU' drivers/net/wireless/Makefile; then
+          echo 'obj-$(CONFIG_RTL8188FU) += rtl8188fu/' >> drivers/net/wireless/Makefile
+        fi
+        if ! grep -q 'CONFIG_88XXAU' drivers/net/wireless/Makefile; then
+          echo 'obj-$(CONFIG_88XXAU) += rtl8812au/' >> drivers/net/wireless/Makefile
+        fi
+
+        # 4. Append NetHunter config fragment
+        python3 "${{ github.workspace }}/.github/scripts/append_fragment.py" \
+          "${{ github.workspace }}/.github/actions/nethunter-drivers/nethunter-drivers.fragment" \
+          --dest wild_defconfig.fragment --label nethunter-drivers
